@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#04060c">
+  <meta name="description" content="Simulate an asteroid moving through and around a see-through Earth with its real, layered mass distribution.">
+  <title>Through the Earth</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app" id="app">
+
+  <!-- ============ Simulation stage ============ -->
+  <main class="stage" id="stage">
+    <canvas id="sim" aria-label="Simulation view: Earth in the center with the asteroid and its path"></canvas>
+
+    <section class="hud" id="hud" aria-label="Simulation readout">
+      <button class="hud-time" id="hudToggle" type="button" title="Show or hide details">
+        <span class="clock" id="clock">0 s</span>
+        <span class="clock-sub">simulated time</span>
+      </button>
+      <dl class="readout" id="readout">
+        <div><dt>Distance</dt><dd id="roDist">—</dd></div>
+        <div><dt>Where</dt><dd id="roWhere">—</dd></div>
+        <div><dt><i class="dot dot-vel"></i>Speed</dt><dd id="roSpeed">—</dd></div>
+        <div>
+          <dt><i class="dot dot-grav"></i>Gravity</dt>
+          <dd><span id="roGrav">—</span><span class="gbar" aria-hidden="true"><i id="roGravBar"></i></span></dd>
+        </div>
+        <div title="Only the mass closer to the center than the asteroid pulls on it. The shells outside cancel out (shell theorem).">
+          <dt>Mass below</dt><dd id="roMass">—</dd>
+        </div>
+      </dl>
+    </section>
+
+    <button class="icon-btn panel-toggle" id="panelToggle" type="button"
+            aria-controls="panel" aria-expanded="false" title="Scenarios & settings">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      <span class="label">Scenarios</span>
+    </button>
+
+    <div class="scale" id="scale" title="Screen centimetres assume a standard 96 pixels per inch; your physical screen may differ slightly.">
+      <div class="scale-bar" id="scaleBar"></div>
+      <div class="scale-text"><b id="scaleLen">—</b><span id="scaleCm">—</span></div>
+    </div>
+
+    <div class="zoom-ctl" role="group" aria-label="Zoom">
+      <button class="icon-btn" id="zoomIn" type="button" title="Zoom in (+)" aria-label="Zoom in">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+      <button class="icon-btn" id="zoomOut" type="button" title="Zoom out (−)" aria-label="Zoom out">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>
+      </button>
+      <button class="icon-btn" id="zoomFit" type="button" title="Fit Earth and the path in view (F)" aria-label="Fit view">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+      </button>
+    </div>
+
+    <div class="banner" id="placeHint" hidden>
+      <p><b>Place an asteroid:</b> <span class="only-fine">click</span><span class="only-coarse">tap</span> a spot,
+        then drag to aim and set its speed. Release to launch.
+        <span class="only-fine">Hold Shift to turn off snapping.</span></p>
+      <button class="text-btn" id="placeCancel" type="button">Cancel</button>
+    </div>
+
+    <div class="toast" id="toast" hidden role="status">
+      <p id="toastText"></p>
+      <button class="icon-btn small" id="toastClose" type="button" aria-label="Dismiss">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+
+    <nav class="controls" aria-label="Simulation controls">
+      <button class="icon-btn" id="btnRestart" type="button" title="Restart from the launch point (R)" aria-label="Restart">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5"/></svg>
+      </button>
+      <button class="icon-btn" id="btnSlower" type="button" title="Slow time down ([)" aria-label="Slower">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 6l-6 6 6 6M19 6l-6 6 6 6"/></svg>
+      </button>
+      <div class="rate" id="rateBox" title="How much simulated time passes per real second">
+        <span class="rate-main" id="rateLabel">1 s = 1 min</span>
+        <span class="rate-sub" id="rateSub">60× faster</span>
+      </div>
+      <button class="icon-btn" id="btnFaster" type="button" title="Speed time up (])" aria-label="Faster">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 6l6 6-6 6M5 6l6 6-6 6"/></svg>
+      </button>
+      <button class="icon-btn primary" id="btnPlay" type="button" title="Play / pause (Space)" aria-label="Pause">
+        <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>
+        <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5l12 7-12 7z" class="fill"/></svg>
+      </button>
+      <button class="icon-btn accent" id="btnPlace" type="button" title="Place a new asteroid (N)" aria-label="New asteroid">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="15" r="3" class="fill"/><path d="M11.5 12.5L19 5M19 5h-5M19 5v5"/></svg>
+        <span class="label">New</span>
+      </button>
+    </nav>
+  </main>
+
+  <!-- ============ Side panel / bottom sheet ============ -->
+  <aside class="panel" id="panel" aria-label="Scenarios and settings">
+    <header class="panel-head">
+      <div>
+        <h1>Through the Earth</h1>
+        <p>Gravity inside and outside a see-through Earth</p>
+      </div>
+      <button class="icon-btn small" id="panelClose" type="button" aria-label="Close panel" title="Close (Esc)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </header>
+
+    <div class="panel-body">
+      <section>
+        <h2>Scenarios</h2>
+        <div class="presets" id="presets"></div>
+      </section>
+
+      <section>
+        <h2>Launch your own asteroid</h2>
+        <form id="launchForm" class="launch-form" novalidate>
+          <label class="field">
+            <span>Distance from Earth's center</span>
+            <span class="input-unit"><input id="fDist" type="number" inputmode="decimal" step="any" min="0"><em>km</em></span>
+            <small id="fDistHint"></small>
+          </label>
+          <label class="field">
+            <span>Position angle</span>
+            <span class="input-unit"><input id="fAngle" type="number" inputmode="decimal" step="any"><em>°</em></span>
+            <small>0° = right of center, 90° = above, 180° = left</small>
+          </label>
+          <label class="field">
+            <span>Speed</span>
+            <span class="input-unit"><input id="fSpeed" type="number" inputmode="decimal" step="any" min="0"><em>km/s</em></span>
+            <small id="fSpeedHint"></small>
+          </label>
+          <div class="chips">
+            <button type="button" class="chip" data-speed="rest">At rest</button>
+            <button type="button" class="chip" data-speed="circ">Circular orbit</button>
+            <button type="button" class="chip" data-speed="esc">Escape speed</button>
+          </div>
+          <label class="field">
+            <span>Direction of motion</span>
+            <span class="input-unit"><input id="fHeading" type="number" inputmode="decimal" step="any"><em>°</em></span>
+            <small>0° = straight away from the center, 90° = sideways (counter-clockwise), 180° = toward the center, 270° = sideways (clockwise)</small>
+          </label>
+          <div class="form-actions">
+            <button type="button" class="btn" id="btnPick">Pick on screen</button>
+            <button type="submit" class="btn primary" id="btnLaunch">Launch</button>
+          </div>
+        </form>
+      </section>
+
+      <section>
+        <h2>Gravity vs. distance from the center</h2>
+        <div class="chart-wrap"><canvas id="chart" aria-label="Graph of gravity against distance from Earth's center"></canvas></div>
+        <p class="legend-line">
+          <span><i class="swatch line"></i>this layered Earth</span>
+          <span><i class="swatch dashed"></i>if density were uniform</span>
+          <span><i class="swatch marker"></i>asteroid</span>
+        </p>
+        <p class="note" id="chartNote"></p>
+      </section>
+
+      <section>
+        <h2>Earth's layers in this model</h2>
+        <table class="layers" id="layerTable">
+          <thead><tr><th>Layer</th><th>Thickness</th><th>Density</th><th>Mass</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <p class="note" id="massNote"></p>
+      </section>
+
+      <section>
+        <h2>Display</h2>
+        <div class="toggles" id="toggles">
+          <label><input type="checkbox" data-opt="trail"> Path (trail)</label>
+          <label><input type="checkbox" data-opt="vel"> <i class="dot dot-vel"></i>Velocity arrow</label>
+          <label><input type="checkbox" data-opt="grav"> <i class="dot dot-grav"></i>Gravity arrow</label>
+          <label><input type="checkbox" data-opt="labels"> Layer labels</label>
+          <label><input type="checkbox" data-opt="refs"> Reference rings (geostationary orbit, Moon's distance)</label>
+          <label><input type="checkbox" data-opt="predict"> Show predicted path while aiming</label>
+          <label><input type="checkbox" data-opt="autoZoom"> Zoom out when the asteroid leaves the view</label>
+          <label><input type="checkbox" data-opt="autoRate"> Choose a good time speed for my own launches</label>
+        </div>
+        <button type="button" class="btn small" id="btnClearTrail">Clear path</button>
+      </section>
+
+      <section class="about">
+        <h2>How it works</h2>
+        <ul>
+          <li><b>Earth is see-through.</b> Imagine it made of dark matter: the asteroid passes through freely,
+            with no collision and no drag, but Earth keeps the mass of its real layers.</li>
+          <li><b>Only the mass below you pulls.</b> At distance <i>r</i> from the center, the shells outside <i>r</i>
+            pull equally in all directions and cancel out (Newton's shell theorem). So gravity falls to
+            <b>zero at the center</b>, and the asteroid moves fastest there.</li>
+          <li><b>Real physics, sped-up clock.</b> Positions, speeds and masses are in real SI units with
+            G = 6.674 × 10⁻¹¹. Only the playback is sped up. A velocity-Verlet integrator with adaptive time steps
+            conserves energy to about one part in a million.</li>
+          <li><b>Earth is fixed</b> at the center, and the asteroid is too light to pull on it. The Moon and Sun are not included.</li>
+          <li><b>2D is exact here.</b> In a spherically symmetric gravity field every path stays in one plane through
+            the center, so the flat view shows the real motion.</li>
+        </ul>
+        <h3>Controls</h3>
+        <ul class="keys">
+          <li><span>Zoom</span> mouse wheel, pinch, or + / − buttons. Earth always stays in the center.</li>
+          <li><span>New asteroid</span> press the arrow button, then tap a spot and drag to aim. The dashed circles show
+            the speeds for a circular orbit (green) and for escape (red).</li>
+          <li class="only-fine"><span>Keyboard</span> Space play/pause · [ ] slower/faster · + − zoom · F fit · N new asteroid · R restart · Esc cancel</li>
+        </ul>
+      </section>
+    </div>
+  </aside>
+</div>
+
+<script src="physics.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
