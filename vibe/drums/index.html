@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tabletop Drums</title>
+<meta name="description" content="Drum on your table and hear a drum kit. Runs in your browser; your audio never leaves your device.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23f7f8f5' stroke='%23c4302b' stroke-width='5'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <h1>Tabletop Drums</h1>
+  <p id="delay" class="delay"></p>
+</header>
+
+<main>
+  <section class="stage" aria-label="Play">
+    <canvas id="strip" class="strip" aria-hidden="true"></canvas>
+    <p id="status" class="status" role="status"></p>
+
+    <div id="pads" class="pads"></div>
+
+    <div class="transport">
+      <button id="mic" class="btn primary" type="button">Turn on microphone</button>
+      <button id="record" class="btn rec" type="button"><span class="dot" aria-hidden="true"></span><span id="recordLabel">Record</span></button>
+      <button id="teachAll" class="btn" type="button">Teach my drums</button>
+      <button id="addDrum" class="btn" type="button">Add a fourth drum</button>
+    </div>
+  </section>
+
+  <section class="settings" aria-label="Sound and microphone settings">
+    <fieldset class="choice">
+      <legend>Kit</legend>
+      <div id="kits" class="segments"></div>
+    </fieldset>
+    <fieldset class="choice">
+      <legend>Response</legend>
+      <div id="windows" class="segments"></div>
+    </fieldset>
+    <label class="slider">Volume
+      <input id="volume" type="range" min="0" max="1" step="0.01">
+    </label>
+    <label class="slider">Sensitivity
+      <input id="sensitivity" type="range" min="0" max="1" step="0.01">
+    </label>
+    <label class="picker">Microphone
+      <select id="micList"><option value="">Default</option></select>
+    </label>
+    <button id="check" class="btn small" type="button">Check speakers and delay</button>
+  </section>
+
+  <section class="takes" aria-labelledby="takesTitle">
+    <h2 id="takesTitle">Recordings</h2>
+    <p id="noTakes" class="quiet">Press Record and play. Each take is saved here with only the drums, not the sound of the table.</p>
+    <ul id="takes"></ul>
+  </section>
+
+  <section class="help">
+    <h2>Getting a good result</h2>
+    <ul>
+      <li><strong>Use wired headphones.</strong> Bluetooth adds a delay you will clearly hear, and with speakers the microphone also picks up the drums.</li>
+      <li><strong>Put the microphone on or near the table.</strong> A laptop or phone lying on it works well.</li>
+      <li><strong>Make each drum sound different.</strong> Try a flat palm for the kick, knuckles for the snare and a fingernail for the hi-hat, then teach those hits to the page.</li>
+    </ul>
+    <p class="quiet">Your microphone is processed in this browser only. Nothing is uploaded. Keys 1 to 4 and the drums on screen also play.</p>
+  </section>
+</main>
+
+<noscript>This page needs JavaScript to play drums.</noscript>
+<script src="engine.js"></script>
+<script src="drums.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

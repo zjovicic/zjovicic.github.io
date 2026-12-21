@@ -1,0 +1,158 @@
+:root {
+  --ground: #dde2e0;
+  --panel: #eef1ef;
+  --ink: #15201e;
+  --soft: #4d5b58;
+  --line: #b3bdb9;
+  --head: #fafbf8;
+  --head-ink: #15201e;
+  --chrome: #98a4a0;
+  --wave: #8d9a96;
+  --drum-0: #c4302b;
+  --drum-1: #1c5ca6;
+  --drum-2: #c98a00;
+  --drum-3: #28794b;
+  --focus: #1c5ca6;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #151a19;
+    --panel: #1f2625;
+    --ink: #edf1ef;
+    --soft: #a3b0ac;
+    --line: #3c4745;
+    --head: #e9ece7;
+    --chrome: #6d7976;
+    --wave: #64716d;
+    --drum-0: #e2524b;
+    --drum-1: #4a8fdf;
+    --drum-2: #e0a421;
+    --drum-3: #46a56d;
+    --focus: #7db4f5;
+  }
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font: 16px/1.5 Bahnschrift, "DIN Alternate", "Avenir Next", "Segoe UI", Roboto, sans-serif;
+}
+.top, main { max-width: 1040px; margin: 0 auto; padding-inline: 20px; }
+.top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px 24px; flex-wrap: wrap; padding-block: 24px 12px; }
+h1 { margin: 0; font-size: 1.9rem; line-height: 1.1; font-weight: 700; letter-spacing: -0.01em; }
+h2 { margin: 0 0 8px; font-size: 1.15rem; }
+.delay { margin: 0; color: var(--soft); font-variant-numeric: tabular-nums; }
+.quiet { color: var(--soft); margin: 0; max-width: 65ch; }
+
+/* Stage */
+.strip { display: block; width: 100%; height: 132px; border-block: 1px solid var(--line); }
+.status { min-height: 3em; margin: 12px 0 16px; font-size: 1.1rem; line-height: 1.5; max-width: 70ch; }
+.status button { font: inherit; color: inherit; background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
+
+.pads { display: grid; grid-template-columns: repeat(var(--count, 3), minmax(0, 210px)); justify-content: center; gap: 20px clamp(12px, 5vw, 56px); }
+.pad { display: grid; gap: 10px; justify-items: center; min-width: 0; }
+.drum {
+  --progress: 0;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  border: 0;
+  border-radius: 50%;
+  padding: clamp(7px, 1.6vw, 13px);
+  background: conic-gradient(var(--color) calc(var(--progress) * 360deg), var(--chrome) 0);
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  font: inherit;
+}
+.drum .skin {
+  position: relative;
+  display: grid;
+  place-content: center;
+  gap: 2px;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--head);
+  color: var(--head-ink);
+  text-align: center;
+}
+.drum .flash { position: absolute; inset: 0; border-radius: 50%; background: var(--color); opacity: 0; }
+.drum .name, .drum .note { position: relative; }
+.drum .name { font-size: clamp(1rem, 3.4vw, 1.6rem); font-weight: 700; line-height: 1.1; }
+.drum .note { font-size: clamp(0.72rem, 2vw, 0.88rem); color: #44514e; line-height: 1.25; padding-inline: 8px; }
+.pad.taught .drum { --progress: 1; }
+.pad.waiting { opacity: 0.4; }
+.pad-tools { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; width: 100%; }
+.pad-tools select { flex: 1 1 96px; min-width: 0; }
+
+/* Controls */
+.btn, select {
+  min-height: 44px;
+  font: inherit;
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 0 14px;
+  max-width: 100%;
+}
+.btn { cursor: pointer; }
+.btn:hover:not(:disabled), select:hover { border-color: var(--ink); }
+.btn:disabled { opacity: 0.45; cursor: default; }
+.btn.small, .pad-tools select { padding-inline: 10px; font-size: 0.94rem; }
+.btn.primary { background: var(--ink); color: var(--ground); border-color: var(--ink); font-weight: 700; }
+.btn.rec { display: inline-flex; align-items: center; gap: 8px; font-variant-numeric: tabular-nums; }
+.dot { width: 12px; height: 12px; border-radius: 50%; background: var(--drum-0); }
+.recording .btn.rec { border-color: var(--drum-0); box-shadow: inset 0 0 0 1px var(--drum-0); }
+.recording .dot { border-radius: 2px; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+
+.transport { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 28px 0; }
+
+.settings {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+  gap: 20px 32px;
+  align-items: end;
+  padding: 20px;
+  background: var(--panel);
+  border-radius: 10px;
+}
+.settings .btn, .settings select { background: var(--ground); }
+.choice { border: 0; margin: 0; padding: 0; min-width: 0; }
+.choice legend, .slider, .picker { font-size: 0.94rem; padding: 0; }
+.segments { display: flex; margin-top: 6px; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.segments label { flex: 1; position: relative; }
+.segments input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.segments span { display: grid; place-content: center; min-height: 42px; padding: 0 8px; text-align: center; background: var(--ground); font-size: 0.94rem; line-height: 1.15; }
+.segments label + label span { border-left: 1px solid var(--line); }
+.segments input:checked + span { background: var(--ink); color: var(--ground); }
+.segments input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: -4px; }
+.slider input { display: block; width: 100%; height: 44px; margin: 0; accent-color: var(--ink); }
+.picker select { display: block; width: 100%; margin-top: 6px; }
+
+/* Recordings */
+.takes { margin-top: 40px; }
+.takes ul { list-style: none; margin: 0; padding: 0; }
+.take { display: grid; grid-template-columns: 110px minmax(0, 1fr) auto; gap: 10px 16px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
+.take-info strong { display: block; }
+.take-info span { color: var(--soft); font-size: 0.88rem; font-variant-numeric: tabular-nums; }
+.take canvas { display: block; width: 100%; height: 48px; }
+.take-tools { display: flex; gap: 6px; }
+
+.help { margin: 40px 0 56px; }
+.help ul { padding-left: 1.1em; max-width: 70ch; }
+.help li { margin-bottom: 6px; }
+
+@media (max-width: 640px) {
+  .pads[style*="4"] { grid-template-columns: repeat(2, minmax(0, 170px)); }
+  .strip { height: 96px; }
+  .transport .btn { flex: 1 1 44%; justify-content: center; }
+  .take { grid-template-columns: 1fr auto; }
+  .take canvas { grid-column: 1 / -1; grid-row: 2; }
+}
